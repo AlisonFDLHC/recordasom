@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recordasom - Músicas Personalizadas com sua História</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS Via Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Lucide Icons Via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Tailwind Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            serif: ['"Lora"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom CSS Style Elements -->
+  <style>
+    /* Premium warm shadows and visual aesthetics */
+    .shadow-warm {
+      box-shadow: 0 4px 20px -2px rgba(120, 53, 4, 0.05), 0 2px 8px -1px rgba(120, 53, 4, 0.02);
+    }
+    .shadow-warm-hover:hover {
+      box-shadow: 0 12px 30px -4px rgba(120, 53, 4, 0.08), 0 4px 12px -2px rgba(120, 53, 4, 0.04);
+    }
+    
+    @keyframes pulse-wave {
+      0%, 100% {
+        transform: scaleY(0.4);
+      }
+      50% {
+        transform: scaleY(1);
+      }
+    }
+
+    .wave-bar {
+      animation: pulse-wave 1s ease-in-out infinite;
+    }
+
+    /* Elegant warm-toned custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #fdfbf7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #e7e5e4;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d6d3d1;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#FDFBF7] text-stone-800 font-sans selection:bg-rose-150 selection:text-stone-900 overflow-x-hidden antialiased">
+
+  <!-- 1. TOPO (HEADER) -->
+  <header class="border-b border-stone-200/60 bg-white/95 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <!-- Lucide Heart Icon container -->
+        <i data-lucide="heart" class="w-5 h-5 text-rose-500 fill-rose-500/20"></i>
+        <span class="font-serif font-bold text-lg text-stone-900 tracking-tight">
+          Recordasom
+        </span>
+      </div>
+      <button onclick="falarNoWhatsApp('Gostaria de criar uma canção personalizada')" class="text-xs font-semibold px-4 py-2 bg-stone-100/90 hover:bg-stone-200/95 text-stone-700 rounded-full transition-all flex items-center gap-1.5 cursor-pointer">
+        <i data-lucide="message-square" class="w-3.5 h-3.5 text-emerald-600"></i>
+        <span>Falar no WhatsApp</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. HERO SECTION (Dobra Principal) -->
+  <section class="relative pt-12 pb-16 px-6 max-w-4xl mx-auto flex flex-col items-center text-center">
+    <!-- Heart badge and subtitle context -->
+    <div class="inline-flex items-center gap-1.5 px-3 py-1 bg-rose-550/5 bg-rose-50 border border-rose-100 rounded-full text-xs font-medium text-rose-700 tracking-wide mb-6">
+      <i data-lucide="sparkles" class="w-3.5 h-3.5 text-rose-500 animate-pulse"></i>
+      <span>O presente mais inesquecível de todos</span>
+    </div>
+
+    <!-- Main Title -->
+    <h1 class="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-stone-900 tracking-tight leading-[1.20]">
+      Transforme suas melhores memórias em uma <span class="text-rose-600 underline decoration-rose-250 italic">música de verdade</span>.
+    </h1>
+
+    <!-- Short descriptive subtitle -->
+    <p class="max-w-xl mt-5 text-sm sm:text-base text-stone-600 leading-relaxed font-normal">
+      Diga o que você sente, escolha o estilo (Sertanejo, MPB, Pop...) e nós criamos uma canção exclusiva para emocionar quem você ama. Entregue direto no seu WhatsApp.
+    </p>
+
+    <!-- Preço em Destaque -->
+    <div class="mt-8 p-3 px-6 bg-amber-50/50 border border-amber-200/60 rounded-2xl flex flex-col sm:flex-row items-center gap-1 sm:gap-3 transition-shadow shadow-sm">
+      <span class="text-xs text-stone-550 uppercase font-mono tracking-wider">Valor fixo e sem taxas escondidas</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[11px] line-through text-stone-400 font-mono">De R$ 120,00</span>
+        <span class="text-stone-900 font-serif font-bold text-xl">Apenas R$ 29,90 por música</span>
+      </div>
+    </div>
+
+    <!-- Botão de Ação Arredondado e Caloroso -->
+    <div class="mt-8 w-full max-w-sm">
+      <button id="btn-criar-musica-principal" onclick="toggleConfigurator()" class="w-full py-4 bg-amber-400 hover:bg-amber-500 hover:scale-[1.01] text-stone-900 font-bold text-base rounded-full shadow-warm shadow-amber-300/40 cursor-pointer flex items-center justify-center gap-2 transition-all duration-300">
+        <i data-lucide="heart" class="w-4 h-4 fill-stone-900"></i>
+        <span>Criar Música Agora</span>
+      </button>
+      <p class="text-[10px] text-stone-400 font-mono mt-2 bg-stone-100/50 py-1 px-3 rounded-lg inline-block">
+        ⏱️ Sem complicação • Pronto em até 24 Horas
+      </p>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE COMPACT CONFIGURATOR (Collapsible draft generator) -->
+  <section id="configurador-secao" class="hidden py-8 bg-white border-y border-stone-200/80 px-6">
+    <div class="max-w-xl mx-auto bg-[#FDFBF7] border border-stone-200 rounded-3xl p-6 md:p-8 shadow-warm">
+      <div class="flex items-center gap-2 mb-4">
+        <i data-lucide="heart" class="w-5 h-5 text-rose-500 fill-rose-500/10"></i>
+        <h3 class="font-serif font-bold text-xl text-stone-900">Formulário do Seu Pedido</h3>
+      </div>
+      <p class="text-xs text-stone-500 mb-6 leading-relaxed">
+        Preencha os dados abaixo com carinho. Ao clicar no botão, você será direcionado para o nosso WhatsApp para finalizar o seu pedido e agilizar a criação da sua música profissional de verdade!
+      </p>
+
+      <!-- CONFIG WRAPPER FORM -->
+      <form onsubmit="event.preventDefault(); confirmarPedidoWhatsApp();" class="space-y-4">
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 uppercase mb-1.5 font-mono">
+              Nome do Homenageado
+            </label>
+            <input type="text" id="ipt-nome-homenageado" placeholder="Ex: Mãe Maria, Juliana, Lucas..." class="w-full bg-white border border-stone-200 rounded-lg p-2.5 text-xs text-stone-700 focus:outline-none focus:border-rose-400" required>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 uppercase mb-1.5 font-mono">
+              Grau de Parentesco / Relação
+            </label>
+            <select id="sel-relacionamento" class="w-full bg-white border border-stone-200 rounded-lg p-2.5 text-xs text-stone-700 focus:outline-none focus:border-rose-400">
+              <option value="Mãe">Mãe / Madrasta</option>
+              <option value="Pai">Pai / Padrasto</option>
+              <option value="Esposa / Esposo">Esposa ou Esposo</option>
+              <option value="Namorada / Namorado">Namorada ou Namorado</option>
+              <option value="Filha / Filho">Filha ou Filho</option>
+              <option value="Irmã / Irmão">Irmã ou Irmão</option>
+              <option value="Avó / Avô">Avó ou Avô</option>
+              <option value="Melhor Amiga / Amigo">Melhor Amiga ou Amigo</option>
+              <option value="Outro grau de parentesco">Outro parentesco</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 uppercase mb-1.5 font-mono">
+            Ritmo/Estilo Musical Preferido
+          </label>
+          <select id="sel-ritmo" class="w-full bg-white border border-stone-200 rounded-lg p-2.5 text-xs text-stone-700 focus:outline-none focus:border-rose-400">
+            <option value="Acústico Violão & Voz (Suave)">Acústico Violão & Voz (Suave)</option>
+            <option value="Sertanejo Romântico">Sertanejo Romântico</option>
+            <option value="Sertanejo Universitário / Modão">Sertanejo Universitário / Modão</option>
+            <option value="MPB Tradicional e Doce">MPB Tradicional e Doce</option>
+            <option value="Pop Romântico Moderno">Pop Romântico Moderno</option>
+            <option value="Rock Acústico / Voz e Violão Elétrico">Rock Acústico / Voz e Violão Elétrico</option>
+            <option value="Gospel / Religioso">Gospel / Religioso</option>
+            <option value="Samba ou Pagode Acústico">Samba ou Pagode Acústico</option>
+            <option value="Samba ou Pagode Animado">Samba ou Pagode Animado</option>
+            <option value="Brega / Arrocha Romântico">Brega / Arrocha Romântico</option>
+            <option value="Rap / Hip-Hop Poético">Rap / Hip-Hop Poético</option>
+            <option value="Infantil / Cantiga de Ninar">Infantil / Cantiga de Ninar</option>
+            <option value="Forró / Baião Tradicional">Forró / Baião Tradicional</option>
+            <option value="Outro Ritmo Especial">Outro Ritmo Personalizado</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 uppercase mb-1.5 font-mono">
+            Explicação dos Detalhes, Lembranças e Histórias
+          </label>
+          <textarea id="txt-detalhes-historia" rows="4" placeholder="Conte um pouco da história, apelidos internos carinhosos, momentos especiais divididos, ou uma memória marcante que gostaria muito de colocar na letra da música de vocês..." class="w-full bg-white border border-stone-200 rounded-lg p-3 text-xs text-stone-700 focus:outline-none focus:border-rose-400 leading-relaxed" required></textarea>
+          <p class="text-[10px] text-stone-400 mt-1">
+            Fique tranquilo! Você também poderá ajustar todos os mínimos detalhes diretamente conosco em nossa conversa no WhatsApp.
+          </p>
+        </div>
+
+        <div class="pt-2">
+          <button type="submit" class="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-serif font-bold rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer">
+            <i data-lucide="message-square" class="w-5 h-5 text-emerald-100"></i>
+            <span>Enviar Pedido Direto no WhatsApp</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+    </div>
+  </section>
+
+  <!-- 3. SEÇÃO DE EXEMPLOS (Grid de Nichos + Player) -->
+  <section id="exemplos-secao" class="py-16 px-6 bg-[#FAF6F0] border-y border-stone-200/40">
+    <div class="max-w-4xl mx-auto space-y-12">
+      
+      <!-- Sub heading block -->
+      <div class="text-center space-y-2">
+        <h2 class="text-2xl md:text-3xl font-serif font-bold text-stone-950 tracking-tight">
+          Quais histórias podemos cantar hoje?
+        </h2>
+        <p class="text-xs md:text-sm text-stone-500 max-w-sm mx-auto font-light">
+          Homenagens completas com passagens reais da sua vida e sentimento verdadeiro.
+        </p>
+      </div>
+
+      <!-- 3 White clean minimalist cards matching requested structures -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Grid card 1: Amor -->
+        <div class="bg-white p-6 rounded-2xl border border-stone-200/50 shadow-warm flex flex-col justify-between space-y-4 shadow-warm-hover transition-all duration-300">
+          <div class="space-y-2">
+            <span class="text-lg">💖</span>
+            <h3 class="font-serif font-bold text-stone-900 text-base">Para o Seu Amor</h3>
+            <p class="text-xs text-stone-600 leading-relaxed font-light">
+              Histórias românticas de casais, aniversários de namoro, casamento ou para fazer uma surpresa em um dia comum recontando o carinho de vocês.
+            </p>
+          </div>
+          <span class="text-[10.5px] font-mono text-stone-400">Arranjo Doce & Romântico</span>
+        </div>
+
+        <!-- Grid card 2: Família -->
+        <div class="bg-white p-6 rounded-2xl border border-stone-200/50 shadow-warm flex flex-col justify-between space-y-4 shadow-warm-hover transition-all duration-300">
+          <div class="space-y-2">
+            <span class="text-lg">👩‍👦</span>
+            <h3 class="font-serif font-bold text-stone-900 text-base">Para a Família</h3>
+            <p class="text-xs text-stone-600 leading-relaxed font-light">
+              Homenageie pais, avós, heróis da vida comum e filhos. Coloque datas importantes, apelidos internos e sentimentos inesquecíveis.
+            </p>
+          </div>
+          <span class="text-[10.5px] font-mono text-stone-400">Arranjo Emocionante</span>
+        </div>
+
+        <!-- Grid card 3: Sonho Próprio -->
+        <div class="bg-white p-6 rounded-2xl border border-stone-200/50 shadow-warm flex flex-col justify-between space-y-4 shadow-warm-hover transition-all duration-300">
+          <div class="space-y-2">
+            <span class="text-lg">⭐</span>
+            <h3 class="font-serif font-bold text-stone-900 text-base">Seu Próprio Sonho</h3>
+            <p class="text-xs text-stone-600 leading-relaxed font-light">
+              Sabe aquela letra de gaveta, poesia ou letra autoral? Veja sua escrita ganhar vida com acompanhamento e gravação profissional.
+            </p>
+          </div>
+          <span class="text-[10.5px] font-mono text-stone-400">Ritmo Personalizado</span>
+        </div>
+      </div>
+
+      <!-- Audio Player simulated container -->
+      <div class="bg-white p-6 rounded-2xl border border-stone-200 max-w-2xl mx-auto shadow-warm space-y-4">
+        
+        <!-- Header player label details -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-[10px] font-mono text-stone-400 uppercase tracking-widest block mb-1">Ouça um exemplo de homenagem</span>
+            <h4 id="active-track-title" class="font-serif font-bold text-stone-900 text-lg flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
+              Minha Rainha (Homenagem de Mãe)
+            </h4>
+            <p id="active-track-subtitle" class="text-xs text-stone-500">Acústico Violão & Voz (Estilo MPB)</p>
+          </div>
+
+          <!-- Simple tab filters switching tracks natively -->
+          <div class="flex gap-1.5 overflow-x-auto py-1">
+            <button onclick="switchTrack(0)" id="tab-0" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-serif border whitespace-nowrap cursor-pointer transition-all bg-rose-50 border-rose-200 text-rose-700 font-bold">
+              MPB
+            </button>
+            <button onclick="switchTrack(1)" id="tab-1" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-serif border whitespace-nowrap cursor-pointer transition-all bg-stone-50 border-stone-150 text-stone-500 hover:bg-stone-100">
+              Sertanejo
+            </button>
+            <button onclick="switchTrack(2)" id="tab-2" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-serif border whitespace-nowrap cursor-pointer transition-all bg-stone-50 border-stone-150 text-stone-500 hover:bg-stone-100">
+              Pop
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Visual Progress Bar with waveform aesthetic simulation -->
+        <div class="bg-[#FAF8F5] p-4 rounded-xl flex items-center justify-between gap-3 border border-stone-100/60">
+          
+          <!-- Round retro direct trigger play-pause -->
+          <button onclick="handlePlayPauseClick()" id="btn-play-pause-svg" class="w-11 h-11 shrink-0 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow-md shadow-rose-200 cursor-pointer transition-all hover:scale-105">
+            <i data-lucide="play" class="w-5 h-5 fill-white translate-x-0.5" id="icon-play-or-pause"></i>
+          </button>
+
+          <!-- Timeline progress slider tracking -->
+          <div class="flex-1 space-y-1 px-1">
+            <div class="w-full bg-stone-200 h-1.5 rounded-full overflow-hidden relative">
+              <div id="player-progress-bar" class="bg-rose-600 h-full rounded-full transition-all duration-300" style="width: 20%;"></div>
+            </div>
+            <div class="flex justify-between items-center text-[10px] font-mono text-stone-400">
+              <span id="player-time-elapsed">0:32</span>
+              <span id="player-time-total">2:40</span>
+            </div>
+          </div>
+
+          <!-- Soundwave lines state representation -->
+          <div id="player-waveform-box" class="flex items-end gap-1 h-8 w-11 shrink-0 justify-center">
+            <div class="w-1 bg-stone-300 h-3"></div>
+            <div class="w-1 bg-stone-300 h-5"></div>
+            <div class="w-1 bg-stone-300 h-2"></div>
+            <div class="w-1 bg-stone-300 h-4"></div>
+          </div>
+        </div>
+
+        <!-- Player lyrics preview box integration -->
+        <div class="bg-stone-50 border border-stone-200/50 rounded-xl p-4 text-center max-h-32 overflow-y-auto">
+          <span class="text-[9px] font-mono text-stone-405 uppercase tracking-widest block mb-1">Letra da Canção Exemplo</span>
+          <div id="player-lyrics-content-area" class="text-xs text-stone-600 font-serif leading-relaxed italic space-y-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. CARD DE OFERTA / RODAPÉ INTEGRADO (VALOR FIXO R$ 29,90) -->
+  <section class="py-16 px-6 max-w-4xl mx-auto text-center space-y-12">
+    
+    <!-- Central Offer Panel box matching the requested schema -->
+    <div id="oferta" class="bg-[#FAF6F0] border-2 border-stone-200/80 rounded-3xl p-8 md:p-12 shadow-warm space-y-6 max-w-xl mx-auto">
+      <span class="text-[10px] font-mono tracking-widest text-rose-600 font-bold uppercase bg-rose-50 py-1.5 px-4 rounded-full">
+        🎁 PREÇO FIXO IRRESISTÍVEL
+      </span>
+
+      <h3 class="text-2xl md:text-3xl font-serif font-bold text-stone-900 leading-tight">
+        Sua Canção Personalizada por Apenas
+      </h3>
+
+      <!-- Price showcase display tags -->
+      <div class="space-y-2">
+        <span class="text-xl font-serif text-stone-400 line-through font-medium">De R$ 120,00</span>
+        <div class="text-rose-600 text-5xl md:text-6xl font-serif font-black tracking-tight">
+          R$ 29,90 <span class="text-stone-500 font-sans text-xs font-light tracking-normal">Único</span>
+        </div>
+        <p class="text-xs text-stone-500 italic max-w-xs mx-auto">
+          Sem assinaturas mensais ou taxas. Você paga uma única vez e garante uma surpresa que dura para sempre.
+        </p>
+      </div>
+
+      <!-- Bullet core benefits list requested (Letra com nomes reais, Você escolhe o ritmo, Entrega no WhatsApp) -->
+      <div class="border-t border-stone-200 pt-6 max-w-xs mx-auto space-y-3 font-sans text-xs text-left text-stone-650">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 stroke-[3px]"></i>
+          <span>Letra com nomes reais, histórias e fatos reais</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 stroke-[3px]"></i>
+          <span>Você escolhe o ritmo do presenteado (Sertanejo, MPB, Pop...)</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 stroke-[3px]"></i>
+          <span>Entrega rápida do arquivo MP3 HD direto no WhatsApp</span>
+        </div>
+      </div>
+
+      <!-- Action button requested centralizado -->
+      <div class="pt-4 flex justify-center">
+        <button onclick="toggleConfigurator()" class="w-full max-w-xs py-4.5 bg-amber-400 hover:bg-amber-500 text-stone-900 font-bold text-sm tracking-wide rounded-full shadow-warm flex items-center justify-center gap-2.5 hover:scale-[1.01] transition-all cursor-pointer">
+          <i data-lucide="heart" class="w-4 h-4 fill-stone-900 text-stone-900"></i>
+          <span>Encomendar Minha Música</span>
+        </button>
+      </div>
+      <p class="text-[10px] text-stone-400 text-center font-mono">
+        🔒 Pagamento seguro via chave PIX Pix copia e cola
+      </p>
+    </div>
+
+    <!-- Interactive Simple FAQs Accordions -->
+    <div id="perguntas-frequentes" class="max-w-xl mx-auto space-y-3 pt-6 text-left">
+      <h4 class="font-serif font-bold text-lg text-stone-900 text-center mb-6">Ficou com alguma dúvida?</h4>
+      
+      <!-- FAQ 1 -->
+      <div class="bg-white border border-stone-200 rounded-xl overflow-hidden transition-all shadow-sm">
+        <button onclick="toggleFaq(0)" class="w-full text-left p-4 pr-3 flex items-center justify-between text-xs sm:text-sm font-serif font-bold text-stone-800 hover:text-stone-950 transition-colors">
+          <span>Preciso entender de composição musical?</span>
+          <i data-lucide="chevron-down" id="faq-chevron-0" class="w-4 h-4 text-stone-400 transition-transform duration-300"></i>
+        </button>
+        <div id="faq-content-0" class="hidden p-4 bg-[#FDFBF7] border-t border-stone-150 text-xs text-stone-600 leading-relaxed font-normal">
+          De jeito nenhum! Você só precisa nos contar a ideia ou nomes básicos na tela de rascunho anterior. Deixe toda a melodia e cantoria de estúdio profissional com nossos modelos altamente carinhosos.
+        </div>
+      </div>
+
+      <!-- FAQ 2 (Updated question/text: "como vou receber minha musica?") -->
+      <div class="bg-white border border-stone-200 rounded-xl overflow-hidden transition-all shadow-sm">
+        <button onclick="toggleFaq(1)" class="w-full text-left p-4 pr-3 flex items-center justify-between text-xs sm:text-sm font-serif font-bold text-stone-800 hover:text-stone-950 transition-colors">
+          <span>Como vou receber minha música?</span>
+          <i data-lucide="chevron-down" id="faq-chevron-1" class="w-4 h-4 text-stone-400 transition-transform duration-300"></i>
+        </button>
+        <div id="faq-content-1" class="hidden p-4 bg-[#FDFBF7] border-t border-stone-150 text-xs text-stone-600 leading-relaxed font-normal">
+          A música personalizada é enviada pronta diretamente ao seu celular via WhatsApp em formato MP3 HD de alta definição, perfeitamente compatível com stories do Instagram, com aparelhos de som de aniversário ou fones de ouvido.
+        </div>
+      </div>
+
+      <!-- FAQ 3 (Updated question/text: "E se eu quiser alterar o ritmo, a pessoa pode solicitar ate 3 alterações na musica") -->
+      <div class="bg-white border border-stone-200 rounded-xl overflow-hidden transition-all shadow-sm">
+        <button onclick="toggleFaq(2)" class="w-full text-left p-4 pr-3 flex items-center justify-between text-xs sm:text-sm font-serif font-bold text-stone-800 hover:text-stone-950 transition-colors">
+          <span>E se eu quiser alterar o ritmo?</span>
+          <i data-lucide="chevron-down" id="faq-chevron-2" class="w-4 h-4 text-stone-400 transition-transform duration-300"></i>
+        </button>
+        <div id="faq-content-2" class="hidden p-4 bg-[#FDFBF7] border-t border-stone-150 text-xs text-stone-600 leading-relaxed font-normal">
+          Sem problemas. No momento em que você fecha seu rascunho conosco pelo WhatsApp, você pode escolher se quer um Sertanejo tradicional, Pop Romântico moderno, MPB Acústico ou Cantiga carinhosa. Além disso, para garantir que tudo fique exatamente perfeito, você pode solicitar até 3 alterações livres na música entregue.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-stone-200 bg-white py-12 text-center text-[11px] font-mono text-stone-400 space-y-4">
+    <div class="max-w-4xl mx-auto px-6 space-y-3">
+      <div class="flex items-center justify-center gap-1.5 font-serif font-bold text-xs text-stone-800">
+        <i data-lucide="heart" class="w-3.5 h-3.5 text-rose-500 fill-rose-500/10"></i>
+        <span>Recordasom</span>
+      </div>
+      <p class="max-w-md mx-auto leading-relaxed text-[10px]">
+        As melodias, timbres instrumentais e rascunhos de letras são criados com auxílio de inteligência artificial estética de alta conversão, entregues para fazer sorrir e chorar de felicidade.
+      </p>
+      <div class="pt-3 border-t border-stone-100 max-w-xs mx-auto text-[10px] text-stone-400 uppercase tracking-widest">
+        <span>© 2026 Recordasom. Todos os direitos reservados.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- DYNAMIC LOGIC ENGINES (HTML5 JAVASCRIPT BINDINGS) -->
+  <script>
+    // 1. DATA STORES
+    const TRACK_PRESETS = [
+      {
+        title: "Minha Rainha (Homenagem de Mãe)",
+        subtitle: "Acústico Violão & Voz (Estilo MPB)",
+        genre: "Acústico MPB",
+        duration: "2:40",
+        seconds: 160,
+        lyrics: [
+          'Mãos que trabalham, olhar de calmaria e paz',
+          'O seu bolo de domingo que ninguém esquece mais',
+          'Nas noites frias de inverno, seu abraço me acolheu',
+          'Tudo que sou de mais bonito, sei que foi você quem deu.',
+          'Mãe, você é uma canção que o céu compôs em Tom de Flor',
+          'Seu sacrifício silencioso me ensinou o que é o amor.'
+        ]
+      },
+      {
+        title: "Eterno Par (História de Casal)",
+        subtitle: "Sertanejo Romântico Acústico",
+        genre: "Sertanejo",
+        duration: "3:05",
+        seconds: 185,
+        lyrics: [
+          'Num domingo de tarde com pipoca e guaraná',
+          'Seu riso meio de lado me fez logo apaixonar',
+          'Dividindo os mesmos planos sob a luz do entardecer',
+          'A vida ficou mais leve depois que encontrei você.',
+          'E hoje a gente ri lembrando de como começou',
+          'Aquele "oi tudo bem" que o destino abençoou.'
+        ]
+      },
+      {
+        title: "Voo Altivo (A Força de um Sonho)",
+        subtitle: "Pop Moderno Inspirador",
+        genre: "Pop Tradicional",
+        duration: "2:50",
+        seconds: 170,
+        lyrics: [
+          'Aquele violão velhinho encostado no cantinho',
+          'E os cadernos de poesia que guardou com carinho',
+          'Vencer as tempestades com o peito aberto pro vento',
+          'Sua fé inabalável vale mais que qualquer tempo.',
+          'Siga em frente, guerreiro, o mundo quer te ouvir cantar',
+          'Essa melodia é sua, seu selo de vencedor.'
+        ]
+      }
+    ];
+
+    // Player State variables
+    let currentTrackIdx = 0;
+    let isPlaying = false;
+    let elapsedSecs = 32;
+    let totalSecs = TRACK_PRESETS[0].seconds;
+    let timerInterval = null;
+
+    // Configurator state variables
+    let selectedGenre = 'Acústico Violão & Voz (Suave)';
+
+    // ON LOAD INITIALIZATION
+    window.addEventListener('DOMContentLoaded', () => {
+      // Inits lucide icons
+      lucide.createIcons();
+      // Render active song lyrics first
+      renderActiveLyrics();
+    });
+
+    // 2. TIMELINE PLAYER SIMULATION
+    function renderActiveLyrics() {
+      const active = TRACK_PRESETS[currentTrackIdx];
+      const box = document.getElementById('player-lyrics-content-area');
+      box.innerHTML = '';
+      active.lyrics.forEach(line => {
+        const p = document.createElement('p');
+        p.className = 'text-stone-600 font-serif leading-relaxed italic my-1';
+        p.innerText = line;
+        box.appendChild(p);
+      });
+    }
+
+    function switchTrack(idx) {
+      currentTrackIdx = idx;
+      isPlaying = false;
+      elapsedSecs = 0;
+      totalSecs = TRACK_PRESETS[idx].seconds;
+      
+      // Update info labels
+      document.getElementById('active-track-title').innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span> ${TRACK_PRESETS[idx].title}`;
+      document.getElementById('active-track-subtitle').innerText = TRACK_PRESETS[idx].subtitle;
+      document.getElementById('player-progress-bar').style.width = '0%';
+      document.getElementById('player-time-elapsed').innerText = '0:00';
+      document.getElementById('player-time-total').innerText = TRACK_PRESETS[idx].duration;
+
+      // Update switcher active tab visual state hierarchy
+      for(let i=0; i<3; i++) {
+        const btn = document.getElementById(`tab-${i}`);
+        if(i === idx) {
+          btn.className = "tab-btn px-3 py-1.5 rounded-lg text-xs font-serif border whitespace-nowrap cursor-pointer transition-all bg-rose-50 border-rose-200 text-rose-700 font-bold";
+        } else {
+          btn.className = "tab-btn px-3 py-1.5 rounded-lg text-xs font-serif border whitespace-nowrap cursor-pointer transition-all bg-stone-50 border-stone-150 text-stone-500 hover:bg-stone-100";
+        }
+      }
+
+      // Sync play icon trigger
+      updatePlayIcon(false);
+      
+      // Clear interval and stop waveform animated bars
+      stopVisualizerAnimation();
+      renderActiveLyrics();
+    }
+
+    function handlePlayPauseClick() {
+      isPlaying = !isPlaying;
+      updatePlayIcon(isPlaying);
+
+      if (isPlaying) {
+        startVisualizerAnimation();
+        timerInterval = setInterval(() => {
+          elapsedSecs += 1;
+          if (elapsedSecs >= totalSecs) {
+            elapsedSecs = 0;
+            isPlaying = false;
+            updatePlayIcon(false);
+            stopVisualizerAnimation();
+          }
+          const percentage = (elapsedSecs / totalSecs) * 100;
+          document.getElementById('player-progress-bar').style.width = `${percentage}%`;
+          
+          const minutes = Math.floor(elapsedSecs / 60);
+          const seconds = elapsedSecs % 60;
+          document.getElementById('player-time-elapsed').innerText = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        }, 1000);
+      } else {
+        stopVisualizerAnimation();
+      }
+    }
+
+    function updatePlayIcon(play) {
+      const btnIcon = document.getElementById('icon-play-or-pause');
+      if (play) {
+        btnIcon.setAttribute('data-lucide', 'pause');
+        btnIcon.className = 'w-5 h-5 fill-white';
+      } else {
+        btnIcon.setAttribute('data-lucide', 'play');
+        btnIcon.className = 'w-5 h-5 fill-white translate-x-0.5';
+      }
+      lucide.createIcons();
+    }
+
+    function startVisualizerAnimation() {
+      const box = document.getElementById('player-waveform-box');
+      box.innerHTML = `
+        <div class="w-1 bg-rose-500/80 wave-bar h-6" style="animation-delay: 0.1s"></div>
+        <div class="w-1 bg-rose-500/80 wave-bar h-8" style="animation-delay: 0.3s"></div>
+        <div class="w-1 bg-rose-500/80 wave-bar h-4" style="animation-delay: 0.5s"></div>
+        <div class="w-1 bg-rose-500/80 wave-bar h-7" style="animation-delay: 0.2s"></div>
+      `;
+    }
+
+    function stopVisualizerAnimation() {
+      if (timerInterval) clearInterval(timerInterval);
+      const box = document.getElementById('player-waveform-box');
+      box.innerHTML = `
+        <div class="w-1 bg-stone-300 h-3"></div>
+        <div class="w-1 bg-stone-300 h-5"></div>
+        <div class="w-1 bg-stone-300 h-2"></div>
+        <div class="w-1 bg-stone-300 h-4"></div>
+      `;
+    }
+
+    // 3. SECURE COLLAPSIBLE ACCORDION LOGIC
+    function toggleFaq(idx) {
+      const cnt = document.getElementById(`faq-content-${idx}`);
+      const chv = document.getElementById(`faq-chevron-${idx}`);
+      const isCurrentlyHidden = cnt.classList.contains('hidden');
+      
+      // Close all first for neat control
+      for(let i=0; i<3; i++) {
+        document.getElementById(`faq-content-${i}`).classList.add('hidden');
+        document.getElementById(`faq-chevron-${i}`).classList.remove('rotate-180');
+      }
+
+      if (isCurrentlyHidden) {
+        cnt.classList.remove('hidden');
+        chv.classList.add('rotate-180');
+      }
+    }
+
+    // 4. STEP GENERATOR CONFIGURATION ENGINE
+    function toggleConfigurator() {
+      const section = document.getElementById('configurador-secao');
+      section.classList.toggle('hidden');
+      if (!section.classList.contains('hidden')) {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function setGenre(genreName) {
+      selectedGenre = genreName;
+      // Style buttons toggle highlight
+      const box = document.getElementById('genre-selectors-box');
+      const buttons = box.getElementsByTagName('button');
+      for (let btn of buttons) {
+        if (btn.innerText.trim() === genreName) {
+          btn.className = "genre-btn p-2.5 text-xs text-left rounded-xl border transition-all bg-rose-50 border-rose-500 text-rose-700 font-bold";
+        } else {
+          btn.className = "genre-btn p-2.5 text-xs text-left rounded-xl border transition-all bg-white border-stone-200 text-stone-600 hover:border-stone-300";
+        }
+      }
+    }
+
+    function confirmarPedidoWhatsApp() {
+      const recipient = document.getElementById('ipt-nome-homenageado').value || 'Não informado';
+      const relationship = document.getElementById('sel-relacionamento').value;
+      const ritmos = document.getElementById('sel-ritmo').value;
+      const details = document.getElementById('txt-detalhes-historia').value || 'Não detalhado';
+
+      const messageContent = `Olá! Quero fazer o pedido da minha música personalizada por apenas R$ 29,90!
+- Nome do Homenageado: ${recipient}
+- Grau de Parentesco: ${relationship}
+- Ritmo Desejado: ${ritmos}
+- Detalhes da História: "${details}"
+
+Gostaria de prosseguir com a criação da música!`;
+
+      falarNoWhatsApp(messageContent);
+    }
+
+    function falarNoWhatsApp(txt) {
+      window.open(`https://api.whatsapp.com/send?phone=5519989011308&text=${encodeURIComponent(txt)}`, '_blank');
+    }
+  </script>
+</body>
+</html>

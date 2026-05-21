@@ -1,0 +1,6 @@
+{
+  "name": "Recordasom",
+  "description": "Transforme sua história, homenagem ou sentimento em uma música de verdade por apenas R$ 29,90.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
