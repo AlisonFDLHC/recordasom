@@ -318,7 +318,7 @@ Gostaria de prosseguir com a criação da música!`;
       {/* 2. HERO SECTION (Dobra Principal) */}
       <section className="relative pt-12 pb-16 px-6 max-w-4xl mx-auto flex flex-col items-center text-center">
         {/* Memory badge */}
-        <div className="inline-flex items-center gap-1.5 px-4.5 py-1.5 bg-rose-100 border border-rose-200 rounded-full text-xs sm:text-sm font-semibold text-rose-800 tracking-wide mb-6">
+        <div className="inline-flex items-center gap-1.5 px-5 py-2 bg-rose-100 border border-rose-200 rounded-full text-xs sm:text-sm font-semibold text-rose-800 tracking-wide mb-6">
           <Sparkles className="w-4 h-4 text-rose-600 animate-pulse" />
           <span>O presente mais emocionante de todos</span>
         </div>
@@ -564,7 +564,7 @@ Gostaria de prosseguir com a criação da música!`;
 
                   <div className="space-y-2">
                     <label className="block text-sm sm:text-base font-extrabold text-brand-title uppercase font-mono tracking-wide">
-                      Grau de Parentesco / Relação
+                      Grau de Parentesco
                     </label>
                     <select
                       value={config.relationship}
