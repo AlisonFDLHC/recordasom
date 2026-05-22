@@ -25,6 +25,7 @@ interface Track {
   genre: string;
   duration: string;
   lyrics: string[];
+  url: string;
 }
 
 interface CustomSongConfig {
@@ -38,10 +39,50 @@ interface CustomSongConfig {
 const DEMO_TRACKS: Track[] = [
   {
     id: 'track-1',
+    title: 'Revelação de Amor (O Mistério Revelado)',
+    subtitle: 'Acústico Fofo e Emocionante',
+    genre: 'Chá Revelação',
+    duration: '2:30',
+    url: '/track-1.mp3',
+    lyrics: [
+      '[Início]',
+      'Hoje o céu sorri mais forte',
+      'Tem amor no coração',
+      'Um presente está chegando',
+      'Pra mudar nossa canção',
+      '',
+      '[Verso]',
+      'Cada sonho, cada espera',
+      'Vira luz e emoção',
+      'Um pequeno milagre cresce',
+      'Trazendo vida e união',
+      '',
+      '[Refrão]',
+      'Quem será esse anjinho lindo?',
+      'Só o tempo vai mostrar',
+      'Mas já é muito amado',
+      'Antes mesmo de chegar',
+      '',
+      '[Ponte]',
+      'O coração bate acelerado',
+      'Chegou a hora de saber',
+      'Nos braços dessa família',
+      'Um grande amor vai nascer',
+      '',
+      '[Final]',
+      'Helena, esperamos por você',
+      'Com carinho e muito amor',
+      'Sua chegada é alegria',
+      'Nosso mais lindo presente do Senhor.'
+    ]
+  },
+  {
+    id: 'track-2',
     title: 'Minha Rainha (Homenagem de Mãe)',
     subtitle: 'Acústico Violão & Voz (Estilo MPB)',
     genre: 'Acústico MPB',
     duration: '2:40',
+    url: '/track-2.mp3',
     lyrics: [
       '[Estrofe 1]',
       'Mãos que trabalham, olhar de calmaria e paz',
@@ -60,11 +101,12 @@ const DEMO_TRACKS: Track[] = [
     ]
   },
   {
-    id: 'track-2',
+    id: 'track-3',
     title: 'Eterno Par (História de Casal)',
     subtitle: 'Sertanejo Romântico Acústico',
     genre: 'Sertanejo',
     duration: '3:05',
+    url: '/track-3.mp3',
     lyrics: [
       '[Estrofe 1]',
       'Num domingo de tarde com pipoca e guaraná',
@@ -83,26 +125,30 @@ const DEMO_TRACKS: Track[] = [
     ]
   },
   {
-    id: 'track-3',
-    title: 'Voo Altivo (A Força de um Sonho)',
-    subtitle: 'Pop Moderno Inspirador',
-    genre: 'Pop Tradicional',
-    duration: '2:50',
+    id: 'track-4',
+    title: 'Caminho de Luz (Bênção Especial)',
+    subtitle: 'Gospel Acústico e Orquestrado',
+    genre: 'Bênçãos',
+    duration: '3:00',
+    url: '/track-4.mp3',
     lyrics: [
       '[Estrofe 1]',
-      'Aquele violão velhinho encostado no cantinho',
-      'E os cadernos de poesia que guardou com carinho',
-      'Vencer as tempestades com o peito aberto pro vento',
-      'Sua fé inabalável vale mais que qualquer tempo.',
+      'Rafaela, Deus te abençoe',
+      'E ilumine o teu caminhar',
+      'Que a paz esteja contigo',
+      'Em todo tempo e lugar',
       '',
       '[Refrão]',
-      'Siga em frente, guerreiro, o mundo quer te ouvir cantar',
-      'Cada lágrima do caminho serviu pra te preparar',
-      'Essa melodia é sua, seu selo de vencedor',
-      'Escrevendo sua própria história com garra e muito amor.',
+      'O Senhor é tua força e abrigo',
+      'Te sustenta com amor sem fim',
+      'Toda bênção do céu repousa',
+      'Sobre tua vida, Rafaela, enfim',
       '',
-      '[Encerramento]',
-      'Seu sonho é música pura... voe sem medo.'
+      '[Estrofe 2]',
+      'Que teus dias floresçam em graça',
+      'E teu coração viva em luz',
+      'Com esperança renovada',
+      'Nos caminhos de Jesus'
     ]
   }
 ];
@@ -111,12 +157,80 @@ export default function App() {
   // Audio Player State
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [progress, setProgress] = useState(20);
-  const [currentTime, setCurrentTime] = useState(32);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const activeTrack = DEMO_TRACKS[currentTrackIndex];
-  const totalSeconds = 160; // simulated track length defaults
+
+  const parseDurationToSeconds = (durStr: string): number => {
+    const parts = durStr.split(':');
+    if (parts.length === 2) {
+      return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+    }
+    return 160;
+  };
+
+  // Sync state with HTML5 Audio events and track swaps
+  useEffect(() => {
+    // Lazy setup of the single persistent Audio element
+    if (!audioRef.current) {
+      audioRef.current = new Audio(activeTrack.url);
+    } else {
+      audioRef.current.pause();
+      audioRef.current.src = activeTrack.url;
+      audioRef.current.load();
+    }
+
+    const audio = audioRef.current;
+
+    // Reset positions on track swap
+    setProgress(0);
+    setCurrentTime(0);
+
+    const handleTimeUpdate = () => {
+      const current = Math.floor(audio.currentTime);
+      const total = audio.duration || parseDurationToSeconds(activeTrack.duration);
+      setCurrentTime(current);
+      setProgress((audio.currentTime / total) * 100);
+    };
+
+    const handleEnded = () => {
+      setIsPlaying(false);
+      setProgress(0);
+      setCurrentTime(0);
+    };
+
+    const handleLoadedMetadata = () => {
+      const current = Math.floor(audio.currentTime);
+      const total = audio.duration || parseDurationToSeconds(activeTrack.duration);
+      setProgress((audio.currentTime / total) * 100);
+    };
+
+    audio.addEventListener('timeupdate', handleTimeUpdate);
+    audio.addEventListener('ended', handleEnded);
+    audio.addEventListener('loadedmetadata', handleLoadedMetadata);
+
+    return () => {
+      audio.removeEventListener('timeupdate', handleTimeUpdate);
+      audio.removeEventListener('ended', handleEnded);
+      audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
+      audio.pause();
+    };
+  }, [currentTrackIndex]);
+
+  // Sync Pause/Play triggers on click
+  useEffect(() => {
+    if (!audioRef.current) return;
+    if (isPlaying) {
+      audioRef.current.play().catch((err) => {
+        console.log('Playback prevented or file not uploaded yet:', err);
+        setIsPlaying(false);
+      });
+    } else {
+      audioRef.current.pause();
+    }
+  }, [isPlaying]);
 
   // Step-by-step Interactive Song Draft Generator
   const [isConfiguring, setIsConfiguring] = useState(false);
@@ -140,38 +254,29 @@ export default function App() {
     }, 100);
   };
 
-  // Simulated player tick
-  useEffect(() => {
-    if (isPlaying) {
-      intervalRef.current = setInterval(() => {
-        setCurrentTime((prev) => {
-          if (prev >= totalSeconds) {
-            setIsPlaying(false);
-            setProgress(0);
-            return 0;
-          }
-          const next = prev + 1;
-          setProgress((next / totalSeconds) * 100);
-          return next;
-        });
-      }, 1000);
-    } else {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    }
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, [isPlaying]);
-
   const togglePlayPause = () => {
     setIsPlaying(!isPlaying);
   };
 
   const handleSelectTrack = (idx: number) => {
-    setCurrentTrackIndex(idx);
     setIsPlaying(false);
+    setCurrentTrackIndex(idx);
     setProgress(0);
     setCurrentTime(0);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+  };
+
+  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newTime = Number(e.target.value);
+    setCurrentTime(newTime);
+    if (audioRef.current) {
+      audioRef.current.currentTime = newTime;
+      const total = audioRef.current.duration || parseDurationToSeconds(activeTrack.duration);
+      setProgress((newTime / total) * 100);
+    }
   };
 
   const contactWhatsApp = () => {
@@ -232,14 +337,16 @@ Gostaria de prosseguir com a criação da música!`;
         </p>
 
         {/* Fixed pricing banner */}
-        <div className="mt-8 p-4 px-6 bg-brand-card-bg border-2 border-brand-gold/40 rounded-2xl flex flex-col sm:flex-row items-center gap-1.5 sm:gap-4 transition-shadow shadow-sm">
-          <span className="text-xs font-mono font-bold uppercase tracking-wider text-brand-secondary">
+        <div className="mt-8 p-5 px-6 bg-brand-card-bg border-2 border-brand-gold/40 rounded-2xl flex flex-col items-center justify-center text-center gap-2.5 max-w-sm sm:max-w-md mx-auto transition-shadow shadow-sm">
+          <span className="text-xs font-mono font-extrabold uppercase tracking-widest text-brand-secondary bg-white px-3 py-1.5 rounded-full border border-stone-200">
             Valor fixo e sem taxas extras
           </span>
-          <div className="flex items-center gap-2.5">
-            <span className="text-sm font-semibold line-through text-brand-muted">De R$ 120,00</span>
-            <span className="text-rose-700 font-serif font-bold text-lg sm:text-xl">Apenas R$ 29,90</span>
-          </div>
+          <span className="text-sm font-bold line-through text-brand-muted font-mono leading-none">
+            De R$ 120,00
+          </span>
+          <span className="text-rose-700 font-serif font-black text-xl sm:text-2xl leading-none">
+            Apenas R$ 29,90 por música
+          </span>
         </div>
 
         {/* Centralizade Action Button (Otimizado para Celular) */}
@@ -274,41 +381,41 @@ Gostaria de prosseguir com a criação da música!`;
 
           {/* Clean 3 white cards grid optimized for high-contrast contours for old eyes */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white p-6 rounded-2xl border-2 border-stone-300 shadow-warm flex flex-col justify-between space-y-4">
-              <div className="space-y-2">
+            <div className="bg-white p-6 rounded-2xl border-2 border-stone-300 shadow-warm flex flex-col items-center text-center justify-between space-y-4 shadow-warm-hover transition-all duration-300">
+              <div className="space-y-2 flex flex-col items-center">
                 <span className="text-xl">💖</span>
                 <h3 className="font-serif font-bold text-brand-title text-base">Para o Seu Amor</h3>
                 <p className="text-sm text-brand-body leading-relaxed font-normal">
                   Perfeito para aniversários de namoro, casamento ou para arrancar lágrimas sinceras de carinho recontando histórias reais de vocês.
                 </p>
               </div>
-              <span className="text-xs font-bold font-mono text-brand-secondary bg-stone-100/90 py-1 px-2.5 rounded inline-block self-start">
+              <span className="text-xs font-bold font-mono text-brand-secondary bg-stone-100/90 py-1 px-2.5 rounded inline-block">
                 Arranjo Doce & Romântico
               </span>
             </div>
 
-            <div className="bg-white p-6 rounded-2xl border-2 border-stone-300 shadow-warm flex flex-col justify-between space-y-4">
-              <div className="space-y-2">
+            <div className="bg-white p-6 rounded-2xl border-2 border-stone-300 shadow-warm flex flex-col items-center text-center justify-between space-y-4 shadow-warm-hover transition-all duration-300">
+              <div className="space-y-2 flex flex-col items-center">
                 <span className="text-xl">👩‍👦</span>
                 <h3 className="font-serif font-bold text-brand-title text-base">Para a Família</h3>
                 <p className="text-sm text-brand-body leading-relaxed font-normal">
                   Emocione mães, pais e avós com datas marcantes, nomes reais e apelidos carinhosos em formato de uma melodia tocante.
                 </p>
               </div>
-              <span className="text-xs font-bold font-mono text-brand-secondary bg-stone-100/90 py-1 px-2.5 rounded inline-block self-start">
+              <span className="text-xs font-bold font-mono text-brand-secondary bg-stone-100/90 py-1 px-2.5 rounded inline-block">
                 Arranjo Emocionante
               </span>
             </div>
 
-            <div className="bg-white p-6 rounded-2xl border-2 border-stone-300 shadow-warm flex flex-col justify-between space-y-4">
-              <div className="space-y-2">
+            <div className="bg-white p-6 rounded-2xl border-2 border-stone-300 shadow-warm flex flex-col items-center text-center justify-between space-y-4 shadow-warm-hover transition-all duration-300">
+              <div className="space-y-2 flex flex-col items-center">
                 <span className="text-xl">⭐</span>
                 <h3 className="font-serif font-bold text-brand-title text-base">Seu Próprio Sonho</h3>
                 <p className="text-sm text-brand-body leading-relaxed font-normal">
                   Sabe aquela letra guardada na sua gaveta, ou poema que você sempre quis cantarolar? Dê uma voz de verdade a ela.
                 </p>
               </div>
-              <span className="text-xs font-bold font-mono text-brand-secondary bg-stone-100/90 py-1 px-2.5 rounded inline-block self-start">
+              <span className="text-xs font-bold font-mono text-brand-secondary bg-stone-100/90 py-1 px-2.5 rounded inline-block">
                 Ritmo Personalizado
               </span>
             </div>
@@ -327,43 +434,31 @@ Gostaria de prosseguir com a criação da música!`;
                 </h4>
                 <p className="text-xs sm:text-sm font-bold text-brand-secondary">{activeTrack.subtitle}</p>
               </div>
-
-              {/* Grid Selector Tabs */}
-              <div className="flex gap-1.5 overflow-x-auto py-1">
-                {DEMO_TRACKS.map((t, idx) => (
-                  <button
-                    key={t.id}
-                    onClick={() => handleSelectTrack(idx)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold font-serif border-2 whitespace-nowrap cursor-pointer transition-all ${
-                      idx === currentTrackIndex
-                        ? 'bg-rose-100 border-rose-500 text-rose-900'
-                        : 'bg-stone-50 border-stone-300 text-brand-secondary hover:bg-stone-100'
-                    }`}
-                  >
-                    {t.genre}
-                  </button>
-                ))}
-              </div>
             </div>
 
             {/* Quick waveform representation */}
-            <div className="bg-brand-bg p-4.5 rounded-xl flex items-center justify-between gap-3 border-2 border-stone-200">
+            <div className="bg-brand-bg p-5 rounded-xl flex items-center justify-between gap-3 border-2 border-stone-200">
               {/* Play Pause trigger - enlarged for cozy finger tapping */}
               <button
                 onClick={togglePlayPause}
-                className="w-13 h-13 shrink-0 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow-md shadow-rose-200 cursor-pointer transition-all hover:scale-105 active:scale-95"
+                className="w-14 h-14 shrink-0 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow-md shadow-rose-200 cursor-pointer transition-all hover:scale-105 active:scale-95"
               >
-                {isPlaying ? <Pause className="w-6 h-6 fill-white" /> : <Play className="w-6 h-6 fill-white translate-x-0.5" />}
+                {isPlaying ? <Pause className="w-5 h-5 fill-white" /> : <Play className="w-5 h-5 fill-white translate-x-0.5" />}
               </button>
 
               {/* Progress track */}
               <div className="flex-1 space-y-1.5 px-2">
-                <div className="w-full bg-stone-200 h-2 rounded-full overflow-hidden relative">
-                  <div
-                    className="bg-rose-600 h-full rounded-full transition-all duration-300"
-                    style={{ width: `${progress}%` }}
-                  ></div>
-                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={parseDurationToSeconds(activeTrack.duration)}
+                  value={currentTime}
+                  onChange={handleSeek}
+                  className="w-full accent-rose-600 h-1.5 bg-stone-200 rounded-full cursor-pointer appearance-none focus:outline-none"
+                  style={{
+                    background: `linear-gradient(to right, #e11d48 0%, #e11d48 ${progress}%, #e7e5e4 ${progress}%, #e7e5e4 100%)`
+                  }}
+                />
                 <div className="flex justify-between items-center text-xs font-bold font-mono text-brand-secondary">
                   <span>
                     {Math.floor(currentTime / 60)}:{(currentTime % 60) < 10 ? '0' : ''}{currentTime % 60}
@@ -401,6 +496,25 @@ Gostaria de prosseguir com a criação da música!`;
                 </p>
               ))}
             </div>
+
+            {/* Select de genero abaixo da letra ao final do container, verticalmente */}
+            <div className="pt-3 border-t border-stone-200 flex flex-col gap-2">
+              <label htmlFor="player-genre-select-react" className="text-xs font-extrabold font-mono text-brand-secondary uppercase tracking-widest text-left">
+                Escolha o Ritmo de Exemplo:
+              </label>
+              <select
+                id="player-genre-select-react"
+                value={currentTrackIndex}
+                onChange={(e) => handleSelectTrack(Number(e.target.value))}
+                className="w-full bg-stone-50 border-2 border-stone-300 text-brand-title font-serif font-bold rounded-xl p-3.5 text-sm focus:outline-none focus:ring-4 focus:ring-rose-500/10 focus:border-rose-500 cursor-pointer transition-all"
+              >
+                {DEMO_TRACKS.map((t, idx) => (
+                  <option key={t.id} value={idx}>
+                    {t.genre} — {t.title}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
         </div>
@@ -414,15 +528,15 @@ Gostaria de prosseguir com a criação da música!`;
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="py-12 bg-white border-b border-stone-200 px-6"
+            className="py-14 sm:py-20 bg-white border-b border-stone-200 px-4 sm:px-6"
           >
-            <div className="max-w-xl mx-auto bg-brand-bg border-2 border-stone-300 rounded-3xl p-6 md:p-8 shadow-warm">
-              <div className="flex items-center gap-2 mb-4">
-                <Heart className="w-5 h-5 text-rose-600 fill-rose-600/10" />
-                <h3 className="font-serif font-bold text-xl text-brand-title">Formulário do Seu Pedido</h3>
+            <div className="max-w-2xl mx-auto bg-brand-bg border-2 border-stone-300 rounded-[2rem] p-6 xs:p-8 sm:p-12 md:p-14 shadow-warm">
+              <div className="flex items-center gap-3 mb-5 border-b border-stone-200/60 pb-4">
+                <Heart className="w-6 h-6 text-rose-600 fill-rose-650/10" />
+                <h3 className="font-serif font-black text-xl sm:text-2xl text-brand-title">Formulário do Seu Pedido</h3>
               </div>
               
-              <p className="text-sm text-brand-body mb-6 leading-relaxed">
+              <p className="text-sm sm:text-base text-brand-body mb-8 leading-relaxed font-semibold">
                 Preencha os dados abaixo com carinho. Ao clicar no botão, você será direcionado para o nosso WhatsApp para finalizar o seu pedido e agilizar a criação da sua música profissional de verdade!
               </p>
 
@@ -431,11 +545,11 @@ Gostaria de prosseguir com a criação da música!`;
                   e.preventDefault();
                   contactWhatsApp();
                 }}
-                className="space-y-5"
+                className="space-y-7 sm:space-y-9"
               >
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs sm:text-sm font-bold text-brand-title uppercase mb-1.5 font-mono">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-5">
+                  <div className="space-y-2">
+                    <label className="block text-sm sm:text-base font-extrabold text-brand-title uppercase font-mono tracking-wide">
                       Nome do Homenageado
                     </label>
                     <input
@@ -443,25 +557,26 @@ Gostaria de prosseguir com a criação da música!`;
                       required
                       value={config.recipientName}
                       onChange={(e) => setConfig({ ...config, recipientName: e.target.value })}
-                      placeholder="Ex: Mãe Maria, Juliana, Lucas..."
-                      className="w-full bg-white border-2 border-stone-400 focus:border-brand-gold rounded-lg p-3 text-sm text-brand-title placeholder-stone-500 focus:outline-none focus:ring-4 focus:ring-brand-gold/10"
+                      placeholder="Ex: Mãe Maria, Juliana..."
+                      className="w-full bg-white border-2 border-stone-400 focus:border-brand-gold rounded-xl p-4 text-base text-brand-title placeholder-stone-500 focus:outline-none focus:ring-4 focus:ring-brand-gold/10"
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-xs sm:text-sm font-bold text-brand-title uppercase mb-1.5 font-mono">
+                  <div className="space-y-2">
+                    <label className="block text-sm sm:text-base font-extrabold text-brand-title uppercase font-mono tracking-wide">
                       Grau de Parentesco / Relação
                     </label>
                     <select
                       value={config.relationship}
                       onChange={(e) => setConfig({ ...config, relationship: e.target.value })}
-                      className="w-full bg-white border-2 border-stone-400 focus:border-brand-gold rounded-lg p-3 text-sm text-brand-title focus:outline-none focus:ring-4 focus:ring-brand-gold/10 cursor-pointer"
+                      className="w-full bg-white border-2 border-stone-400 focus:border-brand-gold rounded-xl p-4 text-base text-brand-title focus:outline-none focus:ring-4 focus:ring-brand-gold/10 cursor-pointer"
                     >
                       <option value="Mãe">Mãe / Madrasta</option>
                       <option value="Pai">Pai / Padrasto</option>
                       <option value="Esposa / Esposo">Esposa ou Esposo</option>
                       <option value="Namorada / Namorado">Namorada ou Namorado</option>
                       <option value="Filha / Filho">Filha ou Filho</option>
+                      <option value="Futuro Bebê (Chá Revelação)">Filho/Filha (Futuro Bebê - Chá Revelação)</option>
                       <option value="Irmã / Irmão">Irmã ou Irmão</option>
                       <option value="Avó / Avô">Avó ou Avô</option>
                       <option value="Melhor Amiga / Amigo">Melhor Amiga ou Amigo</option>
@@ -470,24 +585,25 @@ Gostaria de prosseguir com a criação da música!`;
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs sm:text-sm font-bold text-brand-title uppercase mb-1.5 font-mono">
+                <div className="space-y-2">
+                  <label className="block text-sm sm:text-base font-extrabold text-brand-title uppercase font-mono tracking-wide">
                     Ritmo/Estilo Musical Preferido
                   </label>
                   <select
                     value={config.genre}
                     onChange={(e) => setConfig({ ...config, genre: e.target.value })}
-                    className="w-full bg-white border-2 border-stone-400 focus:border-brand-gold rounded-lg p-3 text-sm text-brand-title focus:outline-none focus:ring-4 focus:ring-brand-gold/10 cursor-pointer"
+                    className="w-full bg-white border-2 border-stone-400 focus:border-brand-gold rounded-xl p-4 text-base text-brand-title focus:outline-none focus:ring-4 focus:ring-brand-gold/10 cursor-pointer"
                   >
                     <option value="Acústico Violão & Voz (Suave)">Acústico Violão & Voz (Suave)</option>
+                    <option value="Chá Revelação / Bebê Especial">Chá Revelação / Bebê Especial</option>
                     <option value="Sertanejo Romântico">Sertanejo Romântico</option>
                     <option value="Sertanejo Universitário / Modão">Sertanejo Universitário / Modão</option>
                     <option value="MPB Tradicional e Doce">MPB Tradicional e Doce</option>
                     <option value="Pop Romântico Moderno">Pop Romântico Moderno</option>
                     <option value="Rock Acústico / Voz e Violão Elétrico">Rock Acústico / Voz e Violão Elétrico</option>
                     <option value="Gospel / Religioso">Gospel / Religioso</option>
+                    <option value="Bênçãos / Religioso Especial">Bênçãos para alguém (Religioso)</option>
                     <option value="Samba ou Pagode Acústico">Samba ou Pagode Acústico</option>
-                    <option value="Samba ou Pagode Animado">Samba ou Pagode Animado</option>
                     <option value="Brega / Arrocha Romântico">Brega / Arrocha Romântico</option>
                     <option value="Rap / Hip-Hop Poético">Rap / Hip-Hop Poético</option>
                     <option value="Infantil / Cantiga de Ninar">Infantil / Cantiga de Ninar</option>
@@ -496,29 +612,30 @@ Gostaria de prosseguir com a criação da música!`;
                   </select>
                 </div>
 
-                <div>
-                  <label className="block text-xs sm:text-sm font-bold text-brand-title uppercase mb-1.5 font-mono">
+                <div className="space-y-2">
+                  <label className="block text-sm sm:text-base font-extrabold text-brand-title uppercase font-mono tracking-wide">
                     Explicação dos Detalhes, Lembranças e Histórias
                   </label>
                   <textarea
                     required
                     value={config.keyDetails}
                     onChange={(e) => setConfig({ ...config, keyDetails: e.target.value })}
-                    rows={4}
-                    placeholder="Conte um pouco da história, apelidos internos carinhosos, momentos especiais divididos, ou uma memória marcante que gostaria muito de colocar na letra da música de vocês..."
-                    className="w-full bg-white border-2 border-stone-400 focus:border-brand-gold rounded-lg p-3.5 text-sm text-brand-title placeholder-stone-500 focus:outline-none focus:ring-4 focus:ring-brand-gold/10 leading-relaxed"
+                    rows={5}
+                    placeholder="Escreva brevemente o nome das pessoas, apelidos, momentos especiais ou detalhes importantes da história de vocês..."
+                    className="w-full bg-white border-2 border-stone-400 focus:border-brand-gold rounded-xl p-4 text-base text-brand-title placeholder-stone-550 focus:outline-none focus:ring-4 focus:ring-brand-gold/10 leading-relaxed"
                   />
-                  <p className="text-xs font-bold text-brand-secondary mt-1.5">
-                    Fique tranquilo! Você também poderá ajustar todos os mínimos detalhes diretamente conosco em nossa conversa no WhatsApp.
-                  </p>
+                  
+                  <div className="mt-3 p-3 bg-stone-100 rounded-xl border border-stone-200 text-xs sm:text-sm font-bold text-brand-secondary flex items-start gap-2">
+                    <Info className="w-4 h-4 text-brand-secondary shrink-0 mt-0.5" />
+                    <span>Fique tranquilo! Você também poderá ajustar todos os mínimos detalhes diretamente conosco em nossa conversa no WhatsApp.</span>
+                  </div>
                 </div>
 
-                <div className="pt-2">
+                <div className="pt-4">
                   <button
                     type="submit"
-                    className="w-full h-14 bg-brand-emerald hover:bg-emerald-800 text-white font-serif font-black rounded-xl text-base sm:text-lg transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+                    className="w-full h-16 bg-brand-emerald hover:bg-emerald-800 text-white font-sans font-black tracking-wide uppercase rounded-full text-base sm:text-lg transition-all shadow-lg flex items-center justify-center cursor-pointer active:scale-[0.98] border-2 border-emerald-950/10"
                   >
-                    <MessageCircle className="w-5 h-5 fill-white text-brand-emerald" />
                     <span>ENVIAR PEDIDO DIRETO NO WHATSAPP</span>
                   </button>
                 </div>
